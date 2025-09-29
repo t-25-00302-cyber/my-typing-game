@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>呪術廻戦 名言タイピングゲーム</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 30px;
+      background-color: #f0f0f0;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    #image-container {
+      margin-bottom: 15px;
+    }
+
+    #image-display {
+      max-width: 300px;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+
+    #text-display, #romaji-display {
+      font-size: 24px;
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #fff;
+      display: inline-block;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+      min-width: 400px;
+      text-align: left;
+    }
+
+    #romaji-display {
+      font-size: 20px;
+      color: #555;
+    }
+
+    #text-input {
+      font-size: 18px;
+      padding: 5px;
+      width: 400px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      color: green;
+    }
+
+    .correct {
+      color: blue;
+    }
+
+    .incorrect {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1>呪術廻戦 名言タイピングゲーム</h1>
+
+  <div id="image-container">
+    <img id="image-display" src="default.jpg" alt="キャラクター画像">
+  </div>
+
+  <div id="text-display">ここに文章が表示されます</div><br>
+  <div id="romaji-display">ここにローマ字が表示されます</div><br>
+  <input type="text" id="text-input" placeholder="ここに入力してください" autofocus>
+  <div id="result"></div>
+
+  <script>
+    const textDisplay = document.getElementById('text-display');
+    const romajiDisplay = document.getElementById('romaji-display');
+    const textInput = document.getElementById('text-input');
+    const result = document.getElementById('result');
+    const imageDisplay = document.getElementById('image-display');
+
+    // 呪術廻戦 名言データ（日本語、ローマ字、画像URL）
+    const texts = [
+      { jp: "失礼だな 純愛だよ", romaji: "shitsurei dana junai dayo", image: "https://stat.ameba.jp/user_images/20220227/11/ytty1129/58/52/j/o0480056015080707452.jpg" },
+      { jp: "でも死なせたくありません", romaji: "demo shinasetaku arimasen", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWbL_LJ76fmQF6Bma3xpRcFG9NWvwfy7m2iQ&s" },
+      { jp: "懸けられるわ 私が私であるためだもの", romaji: "kakerareruwa watashiga watashide arutame damono", image: "https://meigenmeikan.com/wp-content/uploads/2021/07/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88-2021-07-13-22.15.26.png" },
+      { jp: "大丈夫 僕 最強だから", romaji: "daijoubu boku saikyou dakara", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjhzihjyptWOXF9renBrgNuD1m-Z5NdpzaDw&s" },
+      { jp: "生き様で後悔はしたくない", romaji: "ikizamade koukaiha shitakunai", image: "https://i.pinimg.com/736x/2e/a0/39/2ea039a081cd13282c362ab466c1d413.jpg" },
+      { jp: "俺は不平等に人を助ける", romaji: "oreha fubyoudouni hitowotasukeru", image: "https://i.ytimg.com/vi/51o_uCVFAoc/maxresdefault.jpg" },
+      { jp: "私は「釘崎野薔薇」なんだよ!!", romaji: "watashiha kugisaki nobara nandayo", image: "https://meigenmeikan.com/wp-content/uploads/2021/08/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88-2021-08-16-14.12.24.png" },
+      { jp: "周りに味方が何人いようと 死ぬときは独りだよ", romaji: "mawarini mikataga nanniniyouto shinutokiha hitoridayo", image: "https://meigenmeikan.com/wp-content/uploads/2021/08/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88-2021-08-25-15.57.49.png" },
+      { jp: "小さな絶望の積み重ねが人を大人にするのです", romaji: "chiisanazetsubounotsumikasanega hitowo otonanisurunodesu", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZJGNVi0c6Yh9BpEIvE48OlFW5tjoficZe3w&s" },
+      { jp: "私達は最強なんだ", romaji: "watashitachiha saikyounanda", image: "https://meigenmeikan.com/wp-content/uploads/2021/09/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88-2021-09-01-15.29.45.png" },
+      { jp: "愛ほど歪んだ呪いはないよ", romaji: "aihodo yuganda noroihanaiyo", image: "https://somanystars.net/wp-content/uploads/2022/01/p.56.png" },
+      { jp: "誰かを呪う暇があったら 大切な人のことを考えていたいの", romaji: "darekawo norouhimagaattara taisetsuna hitonokotowo kangaeteitaino", image: "https://i0.wp.com/far-beyond.biz/wp-content/uploads/2022/01/4df7dbdb074c091f2d0e49ea83f0e7ec.jpg?w=322&ssl=1" },
+      { jp: "後悔か さてどんな味だったかな", romaji: "koukaika sate donnaajidattakana", image: "https://img.gamewith.jp/img/3351eb9ea92c47ac8ac506cdf1a3df11.jpg" },
+      { jp: "正しさの押し付け合いさ！！ペラッペラの正義のな！！", romaji: "tadashisanooshitsukeaisa perapperano seiginona", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEngzQl_7UIynD3ZBDxmYHDLPlzJO99ko80Q&s" },
+      { jp: "私だけは目を開けていたい", romaji: "watashidakeha mewoaketeitai", image: "https://renote.net/files/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6ODU2NzAwMCwicHVyIjoiYmxvYl9pZCJ9fQ==--44ff56b62187485d412bfcfb721441d23f278f24/higuruma.jpg" },
+      { jp: "幸せになってくれ", romaji: "shiawaseninattekure", image: "https://www.crank-in.net/img/db/237128064188173_1200.jpg" },
+      { jp: "みんな言葉遊びが好きなのさ。", romaji: "minnakotobaasobiga sukinanosa", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIVj8ivuyDtikDShoRyvMvNLYH8KPKuwyg6Q&s" },
+      { jp: "なんで自分なんかのために必死になるんですか？", romaji: "nande jibunnankano tamenihisshininarundesuka", image: "https://meigenmeikan.com/wp-content/uploads/2022/02/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88-2022-02-28-17.53.47.png" },
+      { jp: "オマエは何を託された？", romaji: "omaeha naniwotakusareta", image: "https://livedoor.blogimg.jp/anigei-mangabox/imgs/a/6/a678d706.png" }
+    ];
+
+    let currentIndex = 0;
+    let startTime;
+    let totalTime = 0;
+    let totalChars = 0;
+
+    function showText() {
+      if (currentIndex < texts.length) {
+        textDisplay.textContent = texts[currentIndex].jp;
+        romajiDisplay.textContent = texts[currentIndex].romaji;
+        textInput.value = '';
+        textInput.focus();
+        startTime = new Date();
+        result.textContent = `残り: ${texts.length - currentIndex} 問`;
+        imageDisplay.src = texts[currentIndex].image;
+      } else {
+        const wordsTyped = totalChars / 5;
+        const minutes = totalTime / 60 || 1/60;
+        const wpm = (wordsTyped / minutes).toFixed(2);
+
+        result.textContent = `ゲーム終了！総合タイム: ${totalTime.toFixed(2)}秒 / 入力スピード: ${wpm} WPM`;
+        textDisplay.textContent = "お疲れ様でした！";
+        romajiDisplay.textContent = "";
+        imageDisplay.src = "https://i.ytimg.com/vi/OnktfXDke1Q/sddefault.jpg";
+        textInput.disabled = true;
+      }
+    }
+
+    function updateRomajiColor() {
+      const currentRomaji = texts[currentIndex].romaji;
+      const inputValue = textInput.value;
+      let coloredText = '';
+
+      for (let i = 0; i < currentRomaji.length; i++) {
+        if (i < inputValue.length) {
+          if (inputValue[i] === currentRomaji[i]) {
+            coloredText += `<span class="correct">${currentRomaji[i]}</span>`;
+          } else {
+            coloredText += `<span class="incorrect">${currentRomaji[i]}</span>`;
+          }
+        } else {
+          coloredText += currentRomaji[i];
+        }
+      }
+      romajiDisplay.innerHTML = coloredText;
+    }
+
+    textInput.addEventListener('input', () => {
+      updateRomajiColor();
+
+      const currentText = texts[currentIndex];
+      if (textInput.value === currentText.romaji) {
+        const endTime = new Date();
+        const timeTaken = (endTime - startTime) / 1000;
+        totalTime += timeTaken;
+        totalChars += currentText.romaji.length;
+        currentIndex++;
+        setTimeout(showText, 500);
+      }
+    });
+
+    showText();
+  </script>
+</body>
+</html>
